@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070d1c">
+  <meta name="description" content="Новогодняя игра «Поиск записок»: найди 10 записок на зимней сцене и получи поздравление от Деда Мороза.">
+  <title>Поиск Записок — Новогодняя игра</title>
+  <link rel="stylesheet" href="style.css?v=18">
+</head>
+<body>
+  <svg class="fx-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="flameWarp" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022 0.06" numOctaves="2" seed="4" result="noise">
+        <animate attributeName="baseFrequency" dur="1.8s" values="0.018 0.05;0.024 0.07;0.018 0.05" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <div class="game-container">
+
+    <!-- Заголовок -->
+    <header class="game-header">
+      <p class="eyebrow">Новогодняя игра</p>
+      <p class="subtitle">
+        <span class="subtitle-lead">🎄 Ёлочные загадки🎄</span>
+        Дед Мороз оставил на ёлочных ветках пять записок с загадками!<br>
+        📜 Чтобы прочитать загадку — просто кликни на записку!
+      </p>
+    </header>
+
+    <!-- Сцена: картинка + 10 кликабельных записок -->
+    <div class="scene-container" id="scene">
+      <img id="scene-image" src="scene.jpg?v=18" width="1024" height="1024" alt="Уютная гостиная: камин с огнём, ёлка с гирляндами, игрушки и подарки">
+
+      <div class="scene-fx" id="scene-fx" aria-hidden="true">
+        <div class="fx-hearth"></div>
+        <div class="fx-fire"></div>
+        <div class="fx-dim"></div>
+        <div class="fx-flames"><img src="scene.jpg?v=18" alt=""></div>
+      </div>
+
+      <div class="scene-vignette" aria-hidden="true"></div>
+
+      <button class="note" type="button" id="note-1" data-index="0" style="left:74.5%; top:27%" aria-label="Записка 1"></button>
+
+      <button class="note" type="button" id="note-2" data-index="1" style="left:77.5%; top:33%" aria-label="Записка 2"></button>
+
+      <button class="note" type="button" id="note-3" data-index="2" style="left:66.5%; top:38%" aria-label="Записка 3"></button>
+
+      <button class="note" type="button" id="note-4" data-index="3" style="left:69.5%; top:45%" aria-label="Записка 4"></button>
+
+      <button class="note" type="button" id="note-5" data-index="4" style="left:63%; top:45.5%" aria-label="Записка 5"></button>
+
+      <button class="note" type="button" id="note-6" data-index="5" style="left:62.5%; top:51.5%" aria-label="Записка 6"></button>
+
+      <button class="note" type="button" id="note-7" data-index="6" style="left:69%; top:54%" aria-label="Записка 7"></button>
+
+      <button class="note" type="button" id="note-8" data-index="7" style="left:77.5%; top:50.5%" aria-label="Записка 8"></button>
+
+      <button class="note" type="button" id="note-9" data-index="8" style="left:59.5%; top:59.5%" aria-label="Записка 9"></button>
+
+      <button class="note" type="button" id="note-10" data-index="9" style="left:71%; top:63%" aria-label="Записка 10"></button>
+
+      <button class="note" type="button" id="note-11" data-index="10" style="left:64.5%; top:63%" aria-label="Записка 11"></button>
+
+      <button class="note" type="button" id="note-12" data-index="11" style="left:75.5%; top:62.5%" aria-label="Записка 12"></button>
+
+      <button class="note" type="button" id="note-13" data-index="12" style="left:78.5%; top:56%" aria-label="Записка 13"></button>
+
+      <button class="note" type="button" id="note-14" data-index="13" style="left:66.5%; top:58.5%" aria-label="Записка 14"></button>
+
+      <button class="object" type="button" data-object="clock" style="left:35.5%; top:21.5%; width:10%; height:12%" aria-label="Часы на камине"></button>
+      <button class="object" type="button" data-object="bear" style="left:9%; top:82%; width:13%; height:18%" aria-label="Плюшевый мишка"></button>
+      <button class="object" type="button" data-object="bear" style="left:32%; top:72.5%; width:12%; height:19%" aria-label="Плюшевый мишка"></button>
+      <button class="object" type="button" data-object="car" style="left:36%; top:86%; width:15%; height:10%" aria-label="Деревянная машинка"></button>
+      <button class="object" type="button" data-object="pyramid" style="left:62.5%; top:80.5%; width:12%; height:12%" aria-label="Пирамидка"></button>
+      <button class="object" type="button" data-object="dino" style="left:86.5%; top:80.5%; width:21%; height:17%" aria-label="Динозавр"></button>    </div>
+
+    <div class="side-panel">
+      <!-- Инвентарь: сетка 5x2 -->
+      <div class="inventory">
+      <h3>Найденные предметы: <span id="found-count" aria-live="polite">0</span> / <span id="total-count">5</span></h3>
+      <div class="inventory-grid" id="inventory-grid">
+        <div class="slot empty" data-slot="0"><span class="slot-mark">?</span></div>
+        <div class="slot empty" data-slot="1"><span class="slot-mark">?</span></div>
+        <div class="slot empty" data-slot="2"><span class="slot-mark">?</span></div>
+        <div class="slot empty" data-slot="3"><span class="slot-mark">?</span></div>
+        <div class="slot empty" data-slot="4"><span class="slot-mark">?</span></div>
+      </div>
+    </div>
+
+      <!-- Прогресс-бар -->
+      <div class="progress-bar" role="progressbar" aria-label="Найдено записок" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progress">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <aside class="how-to">
+        <p class="how-to-title">Как играть</p>
+        <ol>
+          <li>Открой записку на ёлке и прочитай загадку.</li>
+          <li>Найди отгадку на картинке и кликни по ней.</li>
+          <li>Собери все пять предметов — придёт Дед Мороз.</li>
+        </ol>
+      </aside>
+
+      <div class="read-panel">
+        <p class="read-title">Прочитанные записки</p>
+        <div class="read-list" id="readList">
+          <p class="read-empty" id="readEmpty">Пока пусто — открой записку на ёлке.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно записки -->
+    <div class="modal" id="note-modal" aria-hidden="true">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="note-title" tabindex="-1">
+        <div class="note-paper">
+          <span class="note-seal" aria-hidden="true">✦</span>
+          <h2 id="note-title"><span id="note-label">📜 Загадка</span> №<span class="note-number"></span></h2>
+          <p class="note-text"></p>
+          <p class="note-answer" id="note-answer" hidden>Ответ: <span></span></p>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-answer" type="button" id="answerBtn">Показать ответ</button>
+          <button class="btn-close" type="button" onclick="closeModal()">Закрыть ✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Экран Деда Мороза -->
+    <div class="dm-screen" id="dm-screen" aria-hidden="true">
+      <div class="dm-content">
+        <div class="dm-avatar"><img src="santa.png" width="1024" height="1024" alt="Дед Мороз с мешком подарков"></div>
+
+        <h2>🎅 С Новым Годом! 🎅</h2>
+
+        <div class="dm-greeting">
+          <p>Дорогие друзья!</p>
+          <p>Поздравляю вас с наступающим Новым Годом! 🎄</p>
+          <p>Вы настоящие герои — отгадали все пять загадок и нашли все предметы! Это настоящая детективная работа, и я вами очень горжусь.</p>
+          <p>Пусть новый год будет наполнен теплом, радостью и чудесами. Пусть все ваши мечты сбываются, здоровье будет крепким, а рядом всегда будут самые дорогие люди!</p>
+          <p>В новом году желаю вам удачи в делах, вдохновения в работе, смеха в семье и волшебства в каждом дне!</p>
+          <p class="dm-signature">С любовью и заботой,</p>
+          <p class="dm-signature-name">Дед Мороз 🎁</p>
+        </div>
+
+        <div class="dm-notes">
+          <p class="dm-notes-title">Записки от коллег</p>
+          <div class="dm-notes-grid">
+            <!-- Текст записки меняется внутри каждой кнопки dm-note -->
+            <button class="dm-note" type="button" style="--rot:-1.2deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:0.9deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:-0.6deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:1.4deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:-1deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:0.5deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:-1.5deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:1.1deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:-0.8deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:0.7deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:-1.3deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:1.2deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:-0.5deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:1deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:-1.1deg">Здесь будет пожелание</button>
+          </div>
+        </div>
+
+        <button class="btn-restart" type="button" onclick="restartGame()">🔄 Играть снова</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <button class="sound-toggle" type="button" id="soundToggle" aria-label="Выключить музыку" aria-pressed="true" title="Музыка">🔊</button>
+    <!-- Контейнер для падающего снега -->
+    <div id="snow-container" aria-hidden="true"></div>
+  </div>
+
+  <script src="game.js?v=18"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
