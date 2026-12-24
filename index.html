@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#070d1c">
-  <meta name="description" content="Новогодняя игра «Поиск записок»: найди 10 записок на зимней сцене и получи поздравление от Деда Мороза.">
-  <title>Поиск Записок — Новогодняя игра</title>
-  <link rel="stylesheet" href="style.css?v=18">
+  <meta name="description" content="Новогодняя игра «Ёлочные загадки»: отгадай семь загадок, найди предметы на зимней сцене и получи поздравление от Деда Мороза.">
+  <title>Ёлочные загадки — Новогодняя игра</title>
+  <link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
   <svg class="fx-defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -25,20 +25,20 @@
       <p class="eyebrow">Новогодняя игра</p>
       <p class="subtitle">
         <span class="subtitle-lead">🎄 Ёлочные загадки🎄</span>
-        Дед Мороз оставил на ёлочных ветках пять записок с загадками!<br>
+        Дед Мороз оставил на ёлочных ветках семь записок с загадками!<br>
         📜 Чтобы прочитать загадку — просто кликни на записку!
       </p>
     </header>
 
     <!-- Сцена: картинка + 10 кликабельных записок -->
     <div class="scene-container" id="scene">
-      <img id="scene-image" src="scene.jpg?v=18" width="1024" height="1024" alt="Уютная гостиная: камин с огнём, ёлка с гирляндами, игрушки и подарки">
+      <img id="scene-image" src="scene.jpg?v=30" width="1024" height="1024" alt="Уютная гостиная: камин с огнём, ёлка с гирляндами, игрушки и подарки">
 
       <div class="scene-fx" id="scene-fx" aria-hidden="true">
         <div class="fx-hearth"></div>
         <div class="fx-fire"></div>
         <div class="fx-dim"></div>
-        <div class="fx-flames"><img src="scene.jpg?v=18" alt=""></div>
+        <div class="fx-flames"><img src="scene.jpg?v=30" alt=""></div>
       </div>
 
       <div class="scene-vignette" aria-hidden="true"></div>
@@ -70,24 +70,34 @@
       <button class="note" type="button" id="note-13" data-index="12" style="left:78.5%; top:56%" aria-label="Записка 13"></button>
 
       <button class="note" type="button" id="note-14" data-index="13" style="left:66.5%; top:58.5%" aria-label="Записка 14"></button>
+      <button class="note" type="button" id="note-15" data-index="14" style="left:82.3%; top:35.5%" aria-label="Записка 15"></button>
+      <button class="note" type="button" id="note-16" data-index="15" style="left:81.2%; top:42.1%" aria-label="Записка 16"></button>
+      <button class="note" type="button" id="note-17" data-index="16" style="left:81.2%; top:56%" aria-label="Записка 17"></button>
+      <button class="note" type="button" id="note-18" data-index="17" style="left:75.1%; top:57.3%" aria-label="Записка 18"></button>
+      <button class="note" type="button" id="note-19" data-index="18" style="left:72.1%; top:53.8%" aria-label="Записка 19"></button>
+      <button class="note" type="button" id="note-20" data-index="19" style="left:64.8%; top:59.5%" aria-label="Записка 20"></button>
 
       <button class="object" type="button" data-object="clock" style="left:35.5%; top:21.5%; width:10%; height:12%" aria-label="Часы на камине"></button>
       <button class="object" type="button" data-object="bear" style="left:9%; top:82%; width:13%; height:18%" aria-label="Плюшевый мишка"></button>
       <button class="object" type="button" data-object="bear" style="left:32%; top:72.5%; width:12%; height:19%" aria-label="Плюшевый мишка"></button>
       <button class="object" type="button" data-object="car" style="left:36%; top:86%; width:15%; height:10%" aria-label="Деревянная машинка"></button>
       <button class="object" type="button" data-object="pyramid" style="left:62.5%; top:80.5%; width:12%; height:12%" aria-label="Пирамидка"></button>
-      <button class="object" type="button" data-object="dino" style="left:86.5%; top:80.5%; width:21%; height:17%" aria-label="Динозавр"></button>    </div>
+      <button class="object" type="button" data-object="dino" style="left:86.5%; top:80.5%; width:21%; height:17%" aria-label="Динозавр"></button>
+      <button class="object" type="button" data-object="milk" style="left:9.2%; top:59.7%; width:9%; height:10%" aria-label="Стакан молока"></button>
+      <button class="object" type="button" data-object="cookies" style="left:20.6%; top:60%; width:13%; height:9%" aria-label="Печенье"></button>    </div>
 
     <div class="side-panel">
       <!-- Инвентарь: сетка 5x2 -->
       <div class="inventory">
-      <h3>Найденные предметы: <span id="found-count" aria-live="polite">0</span> / <span id="total-count">5</span></h3>
+      <h3>Найденные предметы: <span id="found-count" aria-live="polite">0</span> / <span id="total-count">7</span></h3>
       <div class="inventory-grid" id="inventory-grid">
         <div class="slot empty" data-slot="0"><span class="slot-mark">?</span></div>
         <div class="slot empty" data-slot="1"><span class="slot-mark">?</span></div>
         <div class="slot empty" data-slot="2"><span class="slot-mark">?</span></div>
         <div class="slot empty" data-slot="3"><span class="slot-mark">?</span></div>
         <div class="slot empty" data-slot="4"><span class="slot-mark">?</span></div>
+        <div class="slot empty" data-slot="5"><span class="slot-mark">?</span></div>
+        <div class="slot empty" data-slot="6"><span class="slot-mark">?</span></div>
       </div>
     </div>
 
@@ -101,7 +111,7 @@
         <ol>
           <li>Открой записку на ёлке и прочитай загадку.</li>
           <li>Найди отгадку на картинке и кликни по ней.</li>
-          <li>Собери все пять предметов — придёт Дед Мороз.</li>
+          <li>Собери все семь предметов — придёт Дед Мороз.</li>
         </ol>
       </aside>
 
@@ -119,6 +129,12 @@
         <div class="note-paper">
           <span class="note-seal" aria-hidden="true">✦</span>
           <h2 id="note-title"><span id="note-label">📜 Загадка</span> №<span class="note-number"></span></h2>
+          <dl class="note-meta" id="note-meta" hidden>
+            <dt>От кого:</dt>
+            <dd id="note-from"></dd>
+            <dt>Кому:</dt>
+            <dd id="note-to"></dd>
+          </dl>
           <p class="note-text"></p>
           <p class="note-answer" id="note-answer" hidden>Ответ: <span></span></p>
         </div>
@@ -132,39 +148,158 @@
     <!-- Экран Деда Мороза -->
     <div class="dm-screen" id="dm-screen" aria-hidden="true">
       <div class="dm-content">
-        <div class="dm-avatar"><img src="santa.png" width="1024" height="1024" alt="Дед Мороз с мешком подарков"></div>
+        <div class="dm-avatar"><img src="santa.png?v=30" width="800" height="800" alt="Дед Мороз с мешком подарков"></div>
 
-        <h2>🎅 С Новым Годом! 🎅</h2>
+        <h2>🎅 Поздравление от Деда Мороза</h2>
 
         <div class="dm-greeting">
-          <p>Дорогие друзья!</p>
-          <p>Поздравляю вас с наступающим Новым Годом! 🎄</p>
-          <p>Вы настоящие герои — отгадали все пять загадок и нашли все предметы! Это настоящая детективная работа, и я вами очень горжусь.</p>
-          <p>Пусть новый год будет наполнен теплом, радостью и чудесами. Пусть все ваши мечты сбываются, здоровье будет крепким, а рядом всегда будут самые дорогие люди!</p>
-          <p>В новом году желаю вам удачи в делах, вдохновения в работе, смеха в семье и волшебства в каждом дне!</p>
-          <p class="dm-signature">С любовью и заботой,</p>
-          <p class="dm-signature-name">Дед Мороз 🎁</p>
+          <p>Дорогие мои друзья! 🤍✨</p>
+          <p>Прилетел я к вам через всю страну, пробираясь сквозь метели 🌨️ и вьюги 🌬️, чтобы сказать главное: С Новым Годом! 🎄🥳🎉</p>
+          <p>Знаю, что этот год был для всех разным. 🙋‍♀️🙋‍♂️ Для кого-то он лёгким и добрым выдался ☀️ — всё шло гладко ✅, удача сопутствовала 🍀, и в конце года можно было выдохнуть 😮‍💨 и сказать: «Я справился!» 💪✨ А кому-то этот год дался тяжело 😔 — были моменты, когда казалось, что сил уже нет 🥀, когда всё шло не так, как хотелось 📉, и когда хотелось просто сдаться. Но вы не сдались. 🦁 И это самое важное. 🙏❤️</p>
+          <p>Каждый из вас — и тот, для кого год был лёгким 🌸, и тот, кто его прожил на излёте сил 🔥, — заслуживает этого поздравления. 🌟 Потому что вы были здесь. 📍 Вы старались. 💪 Вы были рядом друг с другом. 🤝💕</p>
+          <p>А теперь — самое приятное. 👇🍬</p>
+          <p>Ниже вы найдёте слова, которые вы писали в этом году. 💌 Пожелания, благодарности, тёплые слова коллегам. Прочитайте их 👀 Пусть они согреют вас в новом году 🕯️</p>
         </div>
-
         <div class="dm-notes">
           <p class="dm-notes-title">Записки от коллег</p>
           <div class="dm-notes-grid">
-            <!-- Текст записки меняется внутри каждой кнопки dm-note -->
-            <button class="dm-note" type="button" style="--rot:-1.2deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:0.9deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:-0.6deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:1.4deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:-1deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:0.5deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:-1.5deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:1.1deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:-0.8deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:0.7deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:-1.3deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:1.2deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:-0.5deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:1deg">Здесь будет пожелание</button>
-            <button class="dm-note" type="button" style="--rot:-1.1deg">Здесь будет пожелание</button>
+            <button class="dm-note" type="button" style="--rot:-1.2deg" data-from="Сергей Пухов" data-to="Нашей команде, включая (или плюсуя) Сашу, Лену Королькову и Настю левченко.">
+              <span class="dm-note-meta">
+                <span class="dm-note-field dm-note-from"><span class="dm-note-label">От кого:</span> <span class="dm-note-value">Сергей Пухов</span></span>
+                <span class="dm-note-field dm-note-to"><span class="dm-note-label">Кому:</span> <span class="dm-note-value">Нашей команде, включая (или плюсуя) Сашу, Лену Королькову и Настю левченко.</span></span>
+              </span>
+              <span class="dm-note-text">Ребята, желаю всем в новом году забыть о тревогах, невзгодах, печалях. Помнить и думать только о хорошем. Искать во всём и видеть только положительные моменты. Уметь и быть способными радоваться мелочам, даже самым незначительным.
+Желаю также обладать могучим терпением и внутренней силой для преодоления любых невзгод и неприятностей.
+Пусть ваши дома наполняются тёплой атмосферой, уютом. Всегда у вас будет достаток в необходимых вещах.
+Ещё важный момент заключается в нашей работе. Мы все с вами одна команда. Стоим друг за друга. Помогаем друг другу, поддерживаем. Желаю, чтобы это меж нами сохранилось и приумножилось.
+Здоровья каждому крепкого, счастья большого в новом году!
+
+С Новым годом!</span>
+            </button>
+
+            <button class="dm-note" type="button" style="--rot:0.9deg" data-from="Екатерина Зарубина" data-to="Всей команде))">
+              <span class="dm-note-meta">
+                <span class="dm-note-field dm-note-from"><span class="dm-note-label">От кого:</span> <span class="dm-note-value">Екатерина Зарубина</span></span>
+                <span class="dm-note-field dm-note-to"><span class="dm-note-label">Кому:</span> <span class="dm-note-value">Всей команде))</span></span>
+              </span>
+              <span class="dm-note-text">Ребятки, я очень рада, что в этом году стала частью такой классной команды! Спасибо вам за открытость, отзывчивость, поддержку и прекрасную атмосферу. Спасибо этому году за такую dream team! ❤️
+Пусть новый год принесёт каждому много радостных событий, приятных перемен, новых возможностей и исполнения самых заветных желаний!
+
+Обнимаю и с наступающим! 🎄✨</span>
+            </button>
+
+            <button class="dm-note" type="button" style="--rot:-0.6deg" data-from="Анонимно" data-to="Команда кураторов и операционных руководителей">
+              <span class="dm-note-meta">
+                <span class="dm-note-field dm-note-from"><span class="dm-note-label">От кого:</span> <span class="dm-note-value">Анонимно</span></span>
+                <span class="dm-note-field dm-note-to"><span class="dm-note-label">Кому:</span> <span class="dm-note-value">Команда кураторов и операционных руководителей</span></span>
+              </span>
+              <span class="dm-note-text">Ребята, с Новым годом!
+
+Спасибо, что вы такие классные и с вами даже самые сложные задачи не кажутся катастрофой. Рада, что мы команда. Пусть в новом году будет поменьше задач, побольше крутых идей и точно побольше поводов улыбаться. Желаю, чтобы всё задуманное сбывалось, а жизнь радовала мелочами. Пусть год будет добрым, ярким и щедрым на хорошие события!
+
+Обнимаю всех!</span>
+            </button>
+
+            <button class="dm-note" type="button" style="--rot:1.3deg" data-from="Марина Бородина" data-to="Кураторы Alice AI">
+              <span class="dm-note-meta">
+                <span class="dm-note-field dm-note-from"><span class="dm-note-label">От кого:</span> <span class="dm-note-value">Марина Бородина</span></span>
+                <span class="dm-note-field dm-note-to"><span class="dm-note-label">Кому:</span> <span class="dm-note-value">Кураторы Alice AI</span></span>
+              </span>
+              <span class="dm-note-text">Спасибо вам за этот год — за то, что не сдавались, когда было тяжело, подхватывали друг друга и шутили в чатах даже в самые заваленные дни. Я горжусь не только нашими результатами, но и тем, как мы работаем — с душой и вниманием к людям. Пусть 2027-й будет к вам добрым: здоровья без «на потом», настоящих выходных без мыслей о рабочих чатах, и сил на то, что делает вас по-настоящему счастливыми. Пусть дома всегда ждут тепло и понимание, а работа приносит то самое приятное «я молодец». Обнимаю каждого — спасибо моей Команде. 💛</span>
+            </button>
+
+            <button class="dm-note" type="button" style="--rot:-0.9deg" data-from="Анонимно" data-to="Кураторы Alice AI и Экспертов">
+              <span class="dm-note-meta">
+                <span class="dm-note-field dm-note-from"><span class="dm-note-label">От кого:</span> <span class="dm-note-value">Анонимно</span></span>
+                <span class="dm-note-field dm-note-to"><span class="dm-note-label">Кому:</span> <span class="dm-note-value">Кураторы Alice AI и Экспертов</span></span>
+              </span>
+              <span class="dm-note-text">Коллеги, милые мои, дорогие друзья!
+Это настоящее везение и удача, что мне посчастливилось работать с вами в одной команде!
+Я искренне благодарю вас за вашу помощь и поддержку, за искромётное чувство юмора, терпение и понимание. Без вас было бы очень тяжко.
+Спасибо за вашу человечность и осознание себя частью команды!
+Но вы, не просто часть команды, вы - душа проекта!
+Люблю вас не могу) и обнимаю всех вместе и каждого!
+Пожалуйста, такими и оставайтесь)</span>
+            </button>
+
+            <button class="dm-note" type="button" style="--rot:0.6deg" data-from="Инна Лактионова" data-to="Всей команде кураторов">
+              <span class="dm-note-meta">
+                <span class="dm-note-field dm-note-from"><span class="dm-note-label">От кого:</span> <span class="dm-note-value">Инна Лактионова</span></span>
+                <span class="dm-note-field dm-note-to"><span class="dm-note-label">Кому:</span> <span class="dm-note-value">Всей команде кураторов</span></span>
+              </span>
+              <span class="dm-note-text">Дорогие мои коллеги кураторы,
+С наступающим Новым 2027 годом! От всей души хочу пожелать Вам счастья и любви в новом году, гармонии и душевного спокойствия, чтобы каждый день нового года был наполнен приятными моментами и сюрпризами, теплыми семейными встречами.
+
+Крепкого здоровья вам и вашим дочкам и сыночкам, родителям, близким и самым дорогим людям! Пусть год подарит новые возможности для реализации любых целей и желаний самых смелых и самых ярких.
+
+Спасибо каждому из вас, за поддержку, которую вы мне оказали в начале моего пути. Спасибо что так тепло приняли в свою семью! Для меня это мечта, которая сбылась - Работа в Яндексе в дружном коллективе!
+
+Новогоднего чуда и веры в душе!
+Счастливого Нового года!</span>
+            </button>
+
+            <button class="dm-note" type="button" style="--rot:-1.1deg" data-from="Елена Леверкина" data-to="Всей команде">
+              <span class="dm-note-meta">
+                <span class="dm-note-field dm-note-from"><span class="dm-note-label">От кого:</span> <span class="dm-note-value">Елена Леверкина</span></span>
+                <span class="dm-note-field dm-note-to"><span class="dm-note-label">Кому:</span> <span class="dm-note-value">Всей команде</span></span>
+              </span>
+              <span class="dm-note-text">Ребята, привет! 👋
+
+Хочу сказать вам кое-что важное ❤️
+
+Вы команда, с которой не страшно ничего: ни аврал, ни много графиков, ни внезапные глупые задачки 🙃
+Спасибо, что тащите, выручаете и смеётесь над моими шутками (и своими тоже)
+
+Давайте договоримся: в 2027-м и дальше — только этот состав, без замен 🤝✨
+
+Обнимаю! 🤗</span>
+            </button>
+
+            <button class="dm-note" type="button" style="--rot:1deg" data-from="Екатерина Иванова" data-to="Настя Левченко">
+              <span class="dm-note-meta">
+                <span class="dm-note-field dm-note-from"><span class="dm-note-label">От кого:</span> <span class="dm-note-value">Екатерина Иванова</span></span>
+                <span class="dm-note-field dm-note-to"><span class="dm-note-label">Кому:</span> <span class="dm-note-value">Настя Левченко</span></span>
+              </span>
+              <span class="dm-note-text">Настя, с Новым годом! 🎄
+
+Так рада, что мы теперь в одной команде! Ещё когда работали по разные стороны подбора, я ценила твой профессионализм и лёгкость в общении, а теперь каждый день убеждаюсь: с тобой хочется расти и развиваться.
+
+Спасибо за твою отзывчивость, позитив и чувство юмора — они так выручают! С тобой просто приятно быть рядом.
+
+Желаю, чтобы Новый год был спокойным, радостным и щедрым на хорошие моменты, чтобы всё задуманное сбывалось легко, а каждый день радовал. Пусть будет больше времени на то, что по-настоящему нравится!
+
+Спасибо, что ты такая — тёплая, надёжная, настоящая. Очень ценю наше сотрудничество и общение! 🤗</span>
+            </button>
+
+            <button class="dm-note" type="button" style="--rot:-0.7deg" data-from="Екатерина Иванова" data-to="Лена Королькова">
+              <span class="dm-note-meta">
+                <span class="dm-note-field dm-note-from"><span class="dm-note-label">От кого:</span> <span class="dm-note-value">Екатерина Иванова</span></span>
+                <span class="dm-note-field dm-note-to"><span class="dm-note-label">Кому:</span> <span class="dm-note-value">Лена Королькова</span></span>
+              </span>
+              <span class="dm-note-text">Лена, с наступающим Новым годом! 🎄
+
+Спасибо, что помогала мне адаптироваться в новой команде — твоя поддержка очень много для меня значила!
+
+Восхищаюсь твоей внимательностью, спокойствием и отзывчивостью: ты умеешь всё разложить по полочкам и при этом сохранить хладнокровие в любой суете. Мне кажется, что ты знаешь всё) С тобой всегда спокойно и надёжно.
+
+Пусть Новый год будет лёгким, счастливым и полным поводов для радости. Желаю, чтобы всё задуманное сбывалось, а в жизни хватало времени и на важные дела, и на то, что греет душу. Очень ценю твою помощь и то, что мы работаем вместе!</span>
+            </button>
+
+            <button class="dm-note" type="button" style="--rot:0.8deg" data-from="Екатерина Иванова" data-to="Команда операционного управления">
+              <span class="dm-note-meta">
+                <span class="dm-note-field dm-note-from"><span class="dm-note-label">От кого:</span> <span class="dm-note-value">Екатерина Иванова</span></span>
+                <span class="dm-note-field dm-note-to"><span class="dm-note-label">Кому:</span> <span class="dm-note-value">Команда операционного управления</span></span>
+              </span>
+              <span class="dm-note-text">Ребята, поздравляю всех с наступающим Новым годом! 🎉
+
+Спасибо вам огромное за то, что вы такие крутые! Реально восхищаюсь, как вы держите процессы, успеваете замечать кучу деталей и подхватывать задачи, когда всё горит. Без вас вообще ничего бы не работало — хотя со стороны кажется, что оно само всё крутится! 😊
+
+Особенно ценю, что вы всегда готовы помочь, спокойно разберётесь в любой запутанной ситуации и всё разложите по полочкам.
+
+Пусть в Новом году будет поменьше авралов и побольше поводов для радости. Пусть сложные задачи решаются как по волшебству, а результаты восхищают. Желаю, чтобы хватало времени и на классные рабочие победы, и на то, что заряжает энергией вне работы — на отдых, близких, любимые дела и даже на ничегонеделанье.
+
+Спасибо за ваш труд, за профессионализм и за то, что с вами в команде по-человечески тепло и надёжно. Очень рада быть частью такой крутой команды!</span>
+            </button>
           </div>
         </div>
 
@@ -179,9 +314,28 @@
     <div id="snow-container" aria-hidden="true"></div>
   </div>
 
-  <script src="game.js?v=18"></script>
+  <script src="game.js?v=31"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -39,6 +39,20 @@ const RIDDLES = [
     object: "pyramid",
     answer: "Пирамидка",
     text: "Цветные кольца, один стержень —\nСтроится башенка вчерне.\nКрасное, жёлтое, синее, зелёное —\nКаждое кольцо — своё.\nРебёнок ставит, строит, считает —\nА потом роняет и смеётся."
+  },
+  {
+    id: 6,
+    emoji: "🥛",
+    object: "milk",
+    answer: "Молоко",
+    text: "Белое, как снег зимний,\nСтоит в стакане, тихо, мирно.\nНе вода, а сродни воде,\nПьют его и взрослые, и дети.\nИз него получится сыр,\nИ мороженое — до сих пор!\nА без него на свете нет\nНи кофе, ни каши — поверь."
+  },
+  {
+    id: 7,
+    emoji: "🍪",
+    object: "cookies",
+    answer: "Печенье",
+    text: "Круглое, как солнышко,\nС шоколадными пятнышками.\nВ духовке румяное пеклось,\nИ ванилью ароматилось.\nС молоком — лучшая пара,\nВ Новый год — на столе всегда.\nХрустящее, сладкое, тёплое —\nКто его не любит, тот странный, наверное."
   }
 ];
 
@@ -61,6 +75,10 @@ const noteTextEl    = noteModal.querySelector('.note-text');
 const noteAnswerEl  = noteModal.querySelector('.note-answer');
 const answerBtn     = document.getElementById('answerBtn');
 const dmScreen      = document.getElementById('dm-screen');
+const notePaperEl   = noteModal.querySelector('.note-paper');
+const noteMetaEl    = document.getElementById('note-meta');
+const noteFromEl    = document.getElementById('note-from');
+const noteToEl      = document.getElementById('note-to');
 const restartBtn    = dmScreen.querySelector('.btn-restart');
 const snowContainer = document.getElementById('snow-container');
 const toastEl       = document.getElementById('toast');
@@ -91,7 +109,10 @@ function initGame() {
       item.classList.add('pop');
 
       currentRiddle = null;
-      showPaper('📜 Записка коллеги', String(index + 1), item.textContent.trim(), null);
+      const from = item.querySelector('.dm-note-from .dm-note-value').textContent.trim();
+      const to = item.querySelector('.dm-note-to .dm-note-value').textContent.trim();
+      const text = item.querySelector('.dm-note-text').textContent.trim();
+      showPaper('📜 Записка коллеги', String(index + 1), text, null, { from: from, to: to });
     });
   });
 
@@ -122,12 +143,18 @@ function openRiddle(riddle) {
   showPaper('📜 Загадка', String(riddle.id), riddle.text, riddle.answer);
 }
 
-function showPaper(label, number, text, answer) {
+function showPaper(label, number, text, answer, meta) {
   const labelEl = document.getElementById('note-label');
   if (labelEl) labelEl.textContent = label;
 
   noteNumberEl.textContent = number;
   noteTextEl.textContent = text;
+
+  const isColleagueNote = Boolean(meta);
+  notePaperEl.classList.toggle('is-colleague-note', isColleagueNote);
+  noteMetaEl.hidden = !isColleagueNote;
+  noteFromEl.textContent = isColleagueNote ? meta.from : '';
+  noteToEl.textContent = isColleagueNote ? meta.to : '';
 
   if (answer) {
     noteAnswerEl.querySelector('span').textContent = answer;
@@ -263,6 +290,13 @@ function updateHud() {
 /* ---------- финал ---------- */
 function showSanta() {
   if (noteModal.classList.contains('active')) closeModal();
+
+  try {
+    const laugh = santaAudio.cloneNode(true);
+    laugh.volume = 0.85;
+    const played = laugh.play();
+    if (played && typeof played.catch === 'function') played.catch(function () {});
+  } catch (e) { /* без звука */ }
 
   dmScreen.classList.add('active');
   dmScreen.setAttribute('aria-hidden', 'false');
@@ -468,6 +502,10 @@ const CHIME_SRC = 'glass-chime.mp3';
 const chimeAudio = new Audio(CHIME_SRC);
 chimeAudio.preload = 'auto';
 
+const SANTA_SRC = 'santa-laugh.mp3';
+const santaAudio = new Audio(SANTA_SRC);
+santaAudio.preload = 'auto';
+
 let audioCtx = null;
 
 function playRustle() {
@@ -608,5 +646,6 @@ function createSnowflake(big) {
 
   snowContainer.appendChild(flake);
 }
+
 
 
