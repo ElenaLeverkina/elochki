@@ -61,6 +61,16 @@ const TOTAL = RIDDLES.length;
 let found = new Set();   // id найденных загадок
 let read = new Set();    // id прочитанных загадок
 let currentRiddle = null;
+let missStreak = 0;
+let hintTimer = null;
+let santaLaughPlaying = false;
+
+const PROGRESS_KEY = 'elochki-progress-v1';
+const AUDIO_KEY = 'elochki-audio-v1';
+
+// Семь бумажных записок на ёлке — по одной на каждую загадку.
+// Остальные декоративные записки с картинки остаются частью сцены.
+const NOTE_RIDDLE_MAP = { 0: 1, 14: 2, 2: 3, 7: 4, 4: 5, 8: 6, 9: 7 };
 
 /* ---------- элементы ---------- */
 const noteEls       = Array.prototype.slice.call(document.querySelectorAll('.note'));
@@ -82,6 +92,10 @@ const noteToEl      = document.getElementById('note-to');
 const restartBtn    = dmScreen.querySelector('.btn-restart');
 const snowContainer = document.getElementById('snow-container');
 const toastEl       = document.getElementById('toast');
+const sceneEl       = document.getElementById('scene');
+const readDoneEl    = document.getElementById('readDone');
+const readTotalEl   = document.getElementById('readTotal');
+const effectsToggle = document.getElementById('effectsToggle');
 let snowLimit = 80;
 
 /* ---------- запуск ---------- */
@@ -92,12 +106,14 @@ if (document.readyState === 'loading') {
 }
 
 function initGame() {
+  configureQuizNotes();
   noteEls.forEach(function (note) {
-    note.addEventListener('click', onNoteClick);
+    if (note.dataset.riddleId) note.addEventListener('click', onNoteClick);
   });
   objectEls.forEach(function (obj) {
     obj.addEventListener('click', onObjectClick);
   });
+  if (sceneEl) sceneEl.addEventListener('click', onSceneClick);
 
   answerBtn.addEventListener('click', showAnswer);
 
@@ -118,27 +134,106 @@ function initGame() {
 
   buildSceneLights();
   setupMusicToggle();
+  restoreProgress();
+  if (readTotalEl) readTotalEl.textContent = String(TOTAL);
   updateHud();
   renderReadList();
   startSnow();
 
   document.addEventListener('keydown', onKeyDown);
+
+  if (found.size === TOTAL) {
+    window.setTimeout(function () { showSanta({ silent: true }); }, 350);
+  } else if (read.size > 0 || found.size > 0) {
+    window.setTimeout(function () {
+      toast('↩️ Прогресс восстановлен: прочитано ' + read.size + ' из ' + TOTAL + ', найдено ' + found.size + '.');
+    }, 450);
+  }
+}
+
+/* ---------- сохранение прогресса ---------- */
+function configureQuizNotes() {
+  noteEls.forEach(function (note, index) {
+    const riddleId = NOTE_RIDDLE_MAP[index];
+    if (!riddleId) {
+      note.hidden = true;
+      note.tabIndex = -1;
+      note.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    note.dataset.riddleId = String(riddleId);
+  });
+}
+
+function validRiddleIds(values) {
+  if (!Array.isArray(values)) return [];
+  const ids = values.filter(function (id) {
+    return Number.isInteger(id) && id >= 1 && id <= TOTAL;
+  });
+  return Array.from(new Set(ids));
+}
+
+function loadProgress() {
+  try {
+    const raw = window.localStorage.getItem(PROGRESS_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw);
+    const savedRead = validRiddleIds(saved && saved.read);
+    const savedFound = validRiddleIds(saved && saved.found).filter(function (id) {
+      return savedRead.indexOf(id) !== -1;
+    });
+    return { read: new Set(savedRead), found: new Set(savedFound) };
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveProgress() {
+  try {
+    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+      read: Array.from(read),
+      found: Array.from(found)
+    }));
+  } catch (e) { /* приватный режим или хранилище недоступно */ }
+}
+
+function clearProgress() {
+  try {
+    window.localStorage.removeItem(PROGRESS_KEY);
+  } catch (e) { /* хранилище недоступно */ }
+}
+
+function restoreProgress() {
+  const saved = loadProgress();
+  if (!saved) return;
+  read = saved.read;
+  found = saved.found;
+
+  Array.from(found).forEach(function (riddleId, slotIndex) {
+    const riddle = RIDDLES.filter(function (r) { return r.id === riddleId; })[0];
+    if (!riddle) return;
+    fillSlot(riddle, slotIndex);
+    objectEls.forEach(function (obj) {
+      if (obj.dataset.object === riddle.object) obj.classList.add('found');
+    });
+  });
 }
 
 /* ---------- записки с загадками ---------- */
-function onNoteClick() {
+function onNoteClick(event) {
+  const riddleId = Number(event.currentTarget.dataset.riddleId);
+  const riddle = RIDDLES.filter(function (r) { return r.id === riddleId; })[0];
+  if (!riddle) return;
+
   playRustle();
-
-  let riddle = RIDDLES.filter(function (r) { return !read.has(r.id); })[0];
-  if (!riddle) riddle = RIDDLES.filter(function (r) { return !found.has(r.id); })[0];
-  if (!riddle) riddle = RIDDLES[0];
-
   openRiddle(riddle);
 }
 
 function openRiddle(riddle) {
   currentRiddle = riddle;
   read.add(riddle.id);
+  saveProgress();
+  resetHintState();
   renderReadList();
   showPaper('📜 Загадка', String(riddle.id), riddle.text, riddle.answer);
 }
@@ -178,6 +273,9 @@ function showPaper(label, number, text, answer, meta) {
 
 /* ---------- список прочитанных записок ---------- */
 function renderReadList() {
+  if (readDoneEl) readDoneEl.textContent = String(read.size);
+  updateNoteHighlights();
+
   const list = document.getElementById('readList');
   if (!list) return;
 
@@ -208,6 +306,21 @@ function renderReadList() {
       btn.addEventListener('click', function () { openRiddle(r); });
       list.appendChild(btn);
     });
+}
+
+function updateNoteHighlights() {
+  noteEls.forEach(function (note) {
+    const riddleId = Number(note.dataset.riddleId);
+    if (!riddleId) return;
+    const isRead = read.has(riddleId);
+    note.classList.toggle('is-unread', !isRead);
+    note.classList.toggle('is-read', isRead);
+    note.classList.toggle('read', isRead);
+    note.disabled = isRead;
+    note.setAttribute('aria-label', isRead
+      ? 'Загадка №' + riddleId + ' уже прочитана'
+      : 'Непрочитанная записка с загадкой №' + riddleId);
+  });
 }
 
 function showAnswer() {
@@ -251,8 +364,10 @@ function onObjectClick(event) {
 
 function collect(riddle) {
   found.add(riddle.id);
+  resetHintState();
   fillSlot(riddle);
   updateHud();
+  saveProgress();
 
   objectEls.forEach(function (o) {
     if (o.dataset.object === riddle.object) o.classList.add('found');
@@ -261,13 +376,75 @@ function collect(riddle) {
   toast('✅ ' + riddle.emoji + ' ' + riddle.answer + ' — найден!');
 
   if (found.size === TOTAL) {
-    window.setTimeout(showSanta, 1400);
+    // Запускаем смех прямо внутри пользовательского клика — так браузеры
+    // надёжнее разрешают звук, а музыка успевает приглушиться к появлению Деда Мороза.
+    playSantaLaugh();
+    window.setTimeout(function () { showSanta({ laughStarted: true }); }, 1400);
   }
 }
 
+/* ---------- подсказки после промахов ---------- */
+function resetHintState() {
+  missStreak = 0;
+  if (hintTimer) {
+    window.clearTimeout(hintTimer);
+    hintTimer = null;
+  }
+  objectEls.forEach(function (obj) { obj.classList.remove('hint'); });
+}
+
+function onSceneClick(event) {
+  if (event.target.closest && event.target.closest('.note, .object')) return;
+  if (!sceneEl) return;
+
+  const pending = RIDDLES.filter(function (r) {
+    return read.has(r.id) && !found.has(r.id);
+  });
+  if (!pending.length) return;
+
+  missStreak += 1;
+  if (missStreak < 3) return;
+  missStreak = 0;
+
+  const sceneRect = sceneEl.getBoundingClientRect();
+  if (!sceneRect.width || !sceneRect.height) return;
+  const pointerX = (event.clientX - sceneRect.left) / sceneRect.width;
+  const pointerY = (event.clientY - sceneRect.top) / sceneRect.height;
+
+  let nearest = null;
+  pending.forEach(function (riddle) {
+    const obj = objectEls.filter(function (el) { return el.dataset.object === riddle.object; })[0];
+    if (!obj) return;
+    const rect = obj.getBoundingClientRect();
+    const centerX = (rect.left + rect.width / 2 - sceneRect.left) / sceneRect.width;
+    const centerY = (rect.top + rect.height / 2 - sceneRect.top) / sceneRect.height;
+    const distance = Math.hypot(pointerX - centerX, pointerY - centerY);
+    if (!nearest || distance < nearest.distance) {
+      nearest = { riddle: riddle, el: obj, distance: distance };
+    }
+  });
+  if (!nearest) return;
+
+  resetHintState();
+  void nearest.el.offsetWidth;
+  nearest.el.classList.add('hint');
+  hintTimer = window.setTimeout(function () {
+    nearest.el.classList.remove('hint');
+    hintTimer = null;
+  }, 3200);
+
+  let message = '❄️ Холодно! Мы подсветили место, где спрятана одна из отгадок.';
+  if (nearest.distance < 0.16) {
+    message = '🔥 Совсем горячо! Отгадка рядом с подсвеченным местом.';
+  } else if (nearest.distance < 0.32) {
+    message = '🌤 Теплее! Присмотрись к подсвеченной области.';
+  }
+  toast(message);
+}
+
 /* ---------- инвентарь ---------- */
-function fillSlot(riddle) {
-  const index = found.size - 1;
+function fillSlot(riddle, slotIndex) {
+  const index = typeof slotIndex === 'number' ? slotIndex : found.size - 1;
   const slot = inventoryGrid.querySelector('.slot[data-slot="' + index + '"]');
   if (!slot) return;
 
@@ -288,19 +465,18 @@ function updateHud() {
 }
 
 /* ---------- финал ---------- */
-function showSanta() {
+function showSanta(options) {
+  options = options || {};
   if (noteModal.classList.contains('active')) closeModal();
 
-  try {
-    const laugh = santaAudio.cloneNode(true);
-    laugh.volume = 0.85;
-    const played = laugh.play();
-    if (played && typeof played.catch === 'function') played.catch(function () {});
-  } catch (e) { /* без звука */ }
+  if (!options.silent && !options.laughStarted) playSantaLaugh();
 
   dmScreen.classList.add('active');
   dmScreen.setAttribute('aria-hidden', 'false');
   document.body.classList.add('no-scroll');
+  dmScreen.scrollTop = 0;
+  window.clearTimeout(toast._timer);
+  toastEl.classList.remove('show');
 
   snowLimit = 100;
   intensifySnow();
@@ -316,6 +492,9 @@ function intensifySnow() {
 
 /* ---------- перезапуск ---------- */
 function restartGame() {
+  stopSantaLaugh();
+  resetHintState();
+  clearProgress();
   found = new Set();
   read = new Set();
   currentRiddle = null;
@@ -332,7 +511,7 @@ function restartGame() {
   });
 
   objectEls.forEach(function (o) {
-    o.classList.remove('found', 'wrong');
+    o.classList.remove('found', 'wrong', 'hint');
   });
 
   noteModal.classList.remove('active');
@@ -347,7 +526,8 @@ function restartGame() {
   renderReadList();
   startSnow();
 
-  if (noteEls[0]) noteEls[0].focus({ preventScroll: true });
+  const firstUnreadNote = noteEls.filter(function (note) { return note.classList.contains('is-unread'); })[0];
+  if (firstUnreadNote) firstUnreadNote.focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -447,46 +627,111 @@ function buildSceneLights() {
 }
 
 /* ---------- фоновая музыка ---------- */
+const MUSIC_VOLUME = 0.16;
+const MUSIC_DUCKED_VOLUME = 0.05;
 const music = new Audio('bg-music.mp3');
 music.loop = true;
 music.preload = 'auto';
-music.volume = 0.16;
+music.volume = MUSIC_VOLUME;
 
 let musicOn = true;
+let effectsOn = true;
 let musicStarted = false;
+let musicDucked = false;
+
+function loadAudioSettings() {
+  try {
+    const raw = window.localStorage.getItem(AUDIO_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved && typeof saved.music === 'boolean') musicOn = saved.music;
+    if (saved && typeof saved.effects === 'boolean') effectsOn = saved.effects;
+  } catch (e) { /* настройки звука по умолчанию */ }
+}
+
+function saveAudioSettings() {
+  try {
+    window.localStorage.setItem(AUDIO_KEY, JSON.stringify({ music: musicOn, effects: effectsOn }));
+  } catch (e) { /* хранилище недоступно */ }
+}
+
+loadAudioSettings();
 
 function startMusic() {
   if (!musicOn || musicStarted) return;
   musicStarted = true;
-  const played = music.play();
-  if (played && typeof played.catch === 'function') {
-    played.catch(function () {});
+  music.volume = musicDucked ? MUSIC_DUCKED_VOLUME : MUSIC_VOLUME;
+  try {
+    const played = music.play();
+    if (played && typeof played.catch === 'function') {
+      played.catch(function () {});
+    }
+  } catch (e) { /* без звука */ }
+}
+
+function duckMusicForLaugh() {
+  musicDucked = true;
+  if (musicOn && musicStarted && !music.paused) music.volume = MUSIC_DUCKED_VOLUME;
+}
+
+function restoreMusicAfterLaugh() {
+  musicDucked = false;
+  if (musicOn && musicStarted) music.volume = MUSIC_VOLUME;
+}
+
+function updateAudioToggles() {
+  const musicToggle = document.getElementById('soundToggle');
+  if (musicToggle) {
+    musicToggle.textContent = musicOn ? '🎵' : '🔇';
+    musicToggle.classList.toggle('off', !musicOn);
+    musicToggle.setAttribute('aria-pressed', String(musicOn));
+    musicToggle.setAttribute('aria-label', musicOn ? 'Выключить музыку' : 'Включить музыку');
+    musicToggle.title = musicOn ? 'Музыка включена' : 'Музыка выключена';
+  }
+  if (effectsToggle) {
+    effectsToggle.textContent = effectsOn ? '✨' : '🔇';
+    effectsToggle.classList.toggle('off', !effectsOn);
+    effectsToggle.setAttribute('aria-pressed', String(effectsOn));
+    effectsToggle.setAttribute('aria-label', effectsOn ? 'Выключить звуковые эффекты' : 'Включить звуковые эффекты');
+    effectsToggle.title = effectsOn ? 'Звуковые эффекты включены' : 'Звуковые эффекты выключены';
   }
 }
 
 function setupMusicToggle() {
   const toggle = document.getElementById('soundToggle');
-  if (!toggle) return;
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      musicOn = !musicOn;
 
-  toggle.addEventListener('click', function () {
-    musicOn = !musicOn;
+      if (musicOn) {
+        musicStarted = true;
+        music.volume = musicDucked ? MUSIC_DUCKED_VOLUME : MUSIC_VOLUME;
+        try {
+          const played = music.play();
+          if (played && typeof played.catch === 'function') played.catch(function () {});
+        } catch (e) { /* без звука */ }
+      } else {
+        music.pause();
+      }
 
-    if (musicOn) {
-      musicStarted = true;
-      const played = music.play();
-      if (played && typeof played.catch === 'function') played.catch(function () {});
-    } else {
-      music.pause();
-    }
+      updateAudioToggles();
+      saveAudioSettings();
+    });
+  }
 
-    toggle.textContent = musicOn ? '🔊' : '🔇';
-    toggle.classList.toggle('off', !musicOn);
-    toggle.setAttribute('aria-pressed', String(musicOn));
-    toggle.setAttribute('aria-label', musicOn ? 'Выключить музыку' : 'Включить музыку');
-  });
+  if (effectsToggle) {
+    effectsToggle.addEventListener('click', function () {
+      effectsOn = !effectsOn;
+      if (!effectsOn) stopSantaLaugh();
+      updateAudioToggles();
+      saveAudioSettings();
+    });
+  }
+
+  updateAudioToggles();
 
   document.addEventListener('pointerdown', function (event) {
-    if (event.target.closest && event.target.closest('.sound-toggle')) return;
+    if (event.target.closest && event.target.closest('#soundToggle')) return;
     startMusic();
   }, { once: true });
 
@@ -506,9 +751,48 @@ const SANTA_SRC = 'santa-laugh.mp3';
 const santaAudio = new Audio(SANTA_SRC);
 santaAudio.preload = 'auto';
 
+santaAudio.addEventListener('ended', function () {
+  santaLaughPlaying = false;
+  restoreMusicAfterLaugh();
+});
+
+function playSantaLaugh() {
+  if (!effectsOn) return;
+  try {
+    santaAudio.pause();
+    if (santaAudio.readyState > 0) santaAudio.currentTime = 0;
+    santaAudio.volume = 0.85;
+    duckMusicForLaugh();
+    const played = santaAudio.play();
+    if (played && typeof played.then === 'function') {
+      played.then(function () {
+        santaLaughPlaying = true;
+      }).catch(function () {
+        santaLaughPlaying = false;
+        restoreMusicAfterLaugh();
+      });
+    } else {
+      santaLaughPlaying = true;
+    }
+  } catch (e) {
+    santaLaughPlaying = false;
+    restoreMusicAfterLaugh();
+  }
+}
+
+function stopSantaLaugh() {
+  if (!santaAudio.paused) {
+    santaAudio.pause();
+    try { santaAudio.currentTime = 0; } catch (e) {}
+  }
+  santaLaughPlaying = false;
+  restoreMusicAfterLaugh();
+}
+
 let audioCtx = null;
 
 function playRustle() {
+  if (!effectsOn) return;
   try {
     const sample = rustleAudio.cloneNode(true);
     sample.volume = 0.8;
@@ -524,6 +808,7 @@ function playRustle() {
 }
 
 function playChime() {
+  if (!effectsOn) return;
   try {
     const sample = chimeAudio.cloneNode(true);
     sample.volume = 0.75;
@@ -646,6 +931,3 @@ function createSnowflake(big) {
 
   snowContainer.appendChild(flake);
 }
-
-
-

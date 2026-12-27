@@ -6,7 +6,26 @@
   <meta name="theme-color" content="#070d1c">
   <meta name="description" content="Новогодняя игра «Ёлочные загадки»: отгадай семь загадок, найди предметы на зимней сцене и получи поздравление от Деда Мороза.">
   <title>Ёлочные загадки — Новогодняя игра</title>
-  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="canonical" href="https://elenaleverkina.github.io/elochki/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Ёлочные загадки">
+  <meta property="og:title" content="Ёлочные загадки — Новогодняя игра">
+  <meta property="og:description" content="Отгадай семь загадок на ёлке, найди спрятанные предметы и получи поздравление от Деда Мороза и тёплые записки от коллег.">
+  <meta property="og:url" content="https://elenaleverkina.github.io/elochki/">
+  <meta property="og:image" content="https://elenaleverkina.github.io/elochki/social-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Дед Мороз с мешком подарков и надпись «Ёлочные загадки» на фоне зимнего ночного неба">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ёлочные загадки — Новогодняя игра">
+  <meta name="twitter:description" content="Отгадай семь загадок на ёлке, найди спрятанные предметы и получи поздравление от Деда Мороза и тёплые записки от коллег.">
+  <meta name="twitter:image" content="https://elenaleverkina.github.io/elochki/social-preview.jpg">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="256x256" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
   <svg class="fx-defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -102,7 +121,7 @@
     </div>
 
       <!-- Прогресс-бар -->
-      <div class="progress-bar" role="progressbar" aria-label="Найдено записок" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progress">
+      <div class="progress-bar" role="progressbar" aria-label="Найдено предметов" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" id="progress">
         <div class="progress-fill" id="progress-fill"></div>
       </div>
 
@@ -117,6 +136,7 @@
 
       <div class="read-panel">
         <p class="read-title">Прочитанные записки</p>
+        <p class="read-progress" id="readProgress" role="status" aria-live="polite">Прочитано: <b id="readDone">0</b> из <span id="readTotal">7</span></p>
         <div class="read-list" id="readList">
           <p class="read-empty" id="readEmpty">Пока пусто — открой записку на ёлке.</p>
         </div>
@@ -309,17 +329,17 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <button class="sound-toggle" type="button" id="soundToggle" aria-label="Выключить музыку" aria-pressed="true" title="Музыка">🔊</button>
+    <div class="sound-controls" role="group" aria-label="Настройки звука">
+      <button class="sound-toggle" type="button" id="soundToggle" aria-label="Выключить музыку" aria-pressed="true" title="Музыка включена">🎵</button>
+      <button class="sound-toggle" type="button" id="effectsToggle" aria-label="Выключить звуковые эффекты" aria-pressed="true" title="Звуковые эффекты включены">✨</button>
+    </div>
     <!-- Контейнер для падающего снега -->
     <div id="snow-container" aria-hidden="true"></div>
   </div>
 
-  <script src="game.js?v=31"></script>
+  <script src="game.js?v=33"></script>
 </body>
 </html>
-
-
-
 
 
 
